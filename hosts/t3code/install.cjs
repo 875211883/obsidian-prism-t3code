@@ -97,9 +97,10 @@ function installStartupLauncher() {
   if (process.platform !== 'win32') return null;
   const cmdPath = getStartupLauncherPath();
   const nodeExe = process.execPath;
+  const installScript = path.join(__dirname, 'install.cjs');
   const content = [
     '@echo off',
-    `start "" /B "${nodeExe}" "${DAEMON_SCRIPT}"`,
+    `"${nodeExe}" "${installScript}" --start-daemon`,
     '',
   ].join('\r\n');
   fs.mkdirSync(path.dirname(cmdPath), { recursive: true });
@@ -171,6 +172,12 @@ async function runCli() {
       startupLauncher: fs.existsSync(getStartupLauncherPath()),
       liveTargets: targets.map((t) => ({ id: t.id, title: t.title, url: t.url })),
     }, null, 2));
+    return;
+  }
+
+  if (args.includes('--start-daemon')) {
+    const daemonPid = startDaemonDetached();
+    console.log(JSON.stringify({ ok: Boolean(daemonPid), action: 'start-daemon', daemonPid }));
     return;
   }
 
