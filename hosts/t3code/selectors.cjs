@@ -1,0 +1,48 @@
+// T3 Code host DOM selector contracts (L1 pure data, zero side effects).
+'use strict';
+
+const T3_SELECTORS = Object.freeze({
+  appRoot: '#root',
+  sidebarWrapper: '[data-slot="sidebar-wrapper"]',
+  sidebarContainer: '[data-app-sidebar], [data-slot="sidebar-container"]',
+  sidebarInner: '[data-sidebar="sidebar"], [data-slot="sidebar-inner"]',
+  sidebarContent: '[data-sidebar="content"], [data-slot="sidebar-content"]',
+  sidebarFooter: '[data-sidebar="footer"], [data-slot="sidebar-footer"]',
+  sidebarFooterMenu: '[data-sidebar="footer"] ul[data-sidebar="menu"]',
+  sidebarRow: '[data-sidebar-row]',
+  sidebarRail: '[data-sidebar="rail"]',
+  mainInset: 'main[data-slot="sidebar-inset"]',
+  chatColumn: '[data-chat-column="true"]',
+  chatHeader: 'header[data-chat-header="true"]',
+  chatCanvas: '[data-chat-canvas="true"]',
+  conversationArea: '[data-workspace-area="conversation"]',
+  timelineScroll: '.messages-timeline-scroll',
+  timelineRoot: '[data-timeline-root="true"]',
+  userMessageBubble: '[data-user-message-bubble]',
+  assistantMessage: '[data-message-role="assistant"]',
+  userMessage: '[data-message-role="user"]',
+  turnFoldRow: '[data-timeline-row-kind="turn-fold"]',
+  composerArea: '[data-workspace-area="composer"]',
+  composerShell: '[data-slot="composer-shell"]',
+  composerHost: '[data-slot="composer-host"]',
+  composerMainSurface: '[data-chat-composer-main-surface="true"]',
+  composerSurface: '[data-chat-composer-surface="true"]',
+  composerBody: '[data-chat-composer-body="true"]',
+  composerEditor: '[data-testid="composer-editor"], .composer-tiptap[contenteditable="true"], .ProseMirror[contenteditable="true"]',
+  composerFooter: '[data-chat-composer-footer="true"]',
+  composerFooterControls: '[data-chat-composer-footer-controls="true"]',
+  composerContextStrip: '[data-slot="composer-context-strip"]',
+  modelPickerTrigger: '[data-chat-provider-model-picker="true"]',
+  modelPickerLabel: '[data-chat-provider-model-picker-label="true"]',
+  composerSendButton: '[data-chat-composer-footer="true"] button[type="submit"]',
+  baseUiPortal: '[data-base-ui-portal]',
+  popoverPopup: '[data-slot="popover-popup"]',
+  dialogPopup: '[data-slot="dialog-popup"]',
+  menuPopup: '[data-slot="menu-popup"]',
+  thinkingRadioGroup: '[role="radiogroup"][aria-label*="Thinking" i], [role="radiogroup"][aria-label*="Effort" i], [role="radiogroup"][aria-label*="推理" i]',
+  usageNavButton: '[data-sidebar="footer"] button[aria-label="用量"], [data-sidebar="footer"] button[aria-label*="Usage" i]',
+});
+
+module.exports = {
+  T3_SELECTORS,
+};

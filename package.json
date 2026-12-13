@@ -1,0 +1,17 @@
+﻿{
+  "name": "obsidian-prism-t3code",
+  "version": "1.0.9",
+  "description": "Obsidian Prism optical UI, dynamic effects, mascot & isolated Pulse quota suite for T3 Code (standalone CDP package)",
+  "license": "GPL-3.0-only",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "install:t3": "node hosts/t3code/install.cjs --install",
+    "inject": "node hosts/t3code/install.cjs --inject",
+    "remove": "node hosts/t3code/install.cjs --remove",
+    "status": "node hosts/t3code/install.cjs --status",
+    "daemon": "node hosts/t3code/daemon.mjs",
+    "test": "node --test test/t3code-host-adapter.test.mjs"
+  }
+}
