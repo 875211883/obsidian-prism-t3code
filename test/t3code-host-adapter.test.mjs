@@ -9,6 +9,7 @@ const { buildT3Bundle, buildT3TeardownExpression } = require('../hosts/t3code/bu
 const { isT3CodeShortcut, appendT3CdpFlag, stripT3CdpFlag } = require('../hosts/t3code/install.cjs');
 const { isT3CodeTarget } = await import('../hosts/t3code/daemon.mjs');
 const { parseAcpHttpPort, parseAcpEmail } = await import('../hosts/t3code/t3-quota.mjs');
+const { packAsarWithReplacements, readAsarFile, parseAsarHeader } = require('../hosts/t3code/asar-patch.cjs');
 
 test('t3code config normalizes valid values and rejects invalid input', () => {
   const cfg = normalizeConfig({
@@ -57,4 +58,31 @@ test('t3code quota ACP log parser extracts plain HTTP port (ignoring HTTPS) and 
   assert.equal(parseAcpHttpPort(sample), 56174);
   assert.equal(parseAcpEmail(sample), 'alice@example.com');
   assert.equal(parseAcpHttpPort('listening on random port at 56173 for HTTPS (gRPC)'), null);
+});
+
+test('t3code pure-Node ASAR patcher round-trips replaced files and recalculates integrity', () => {
+  const payloadA = Buffer.from('console.log("orig");', 'utf8');
+  const payloadB = Buffer.from('keep-me', 'utf8');
+  const meta = {
+    files: {
+      'a.cjs': { size: payloadA.length, offset: '0', integrity: { algorithm: 'SHA256', hash: 'old', blockSize: 4194304, blocks: ['old'] } },
+      'b.txt': { size: payloadB.length, offset: String(payloadA.length) },
+    },
+  };
+  const jsonBuf = Buffer.from(JSON.stringify(meta), 'utf8');
+  const pad = (4 - (jsonBuf.length % 4)) % 4;
+  const aligned = jsonBuf.length + pad;
+  const hdr = Buffer.alloc(16 + aligned, 0);
+  hdr.writeUInt32LE(4, 0);
+  hdr.writeUInt32LE(8 + aligned, 4);
+  hdr.writeUInt32LE(4 + aligned, 8);
+  hdr.writeUInt32LE(jsonBuf.length, 12);
+  jsonBuf.copy(hdr, 16);
+  const orig = Buffer.concat([hdr, payloadA, payloadB]);
+
+  const patched = packAsarWithReplacements(orig, { 'a.cjs': '/* hook */\nconsole.log("orig");' });
+  const parsed = parseAsarHeader(patched);
+  assert.equal(readAsarFile(patched, 'a.cjs').toString('utf8'), '/* hook */\nconsole.log("orig");');
+  assert.equal(readAsarFile(patched, 'b.txt').toString('utf8'), 'keep-me');
+  assert.notEqual(parsed.meta.files['a.cjs'].integrity.hash, 'old');
 });

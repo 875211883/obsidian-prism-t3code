@@ -17,6 +17,13 @@
   };
 
   function rpc(action, payload = {}) {
+    if (typeof G.__t3PrismIpc === 'function') {
+      const id = `r${++rpcSeq}_${Date.now()}`;
+      return Promise.resolve(G.__t3PrismIpc(JSON.stringify({ id, action, ...payload }))).then((res) => {
+        if (res && res.error) throw new Error(String(res.error));
+        return res ? res.result : null;
+      });
+    }
     return new Promise((resolve, reject) => {
       if (typeof G.__t3PrismRpc !== 'function') {
         reject(new Error('t3-prism daemon binding unavailable'));
