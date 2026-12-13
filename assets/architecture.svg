@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 280" width="1100" height="280">
+  <defs>
+    <linearGradient id="abg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A0C12"/>
+      <stop offset="100%" stop-color="#101420"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1100" height="280" rx="18" fill="url(#abg)" stroke="#232A3B" stroke-width="1.5"/>
+  <text x="40" y="42" fill="#E2E8F0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700">Native Electron app.asar Injection Architecture · 原生无守护进程注入链路</text>
+  <text x="40" y="64" fill="#64748B" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5">双击 install.bat 一次注入，日常直接从桌面/开始菜单启动原版 T3 Code，无后台驻留、无端口占用</text>
+
+  <!-- Step 1 -->
+  <g transform="translate(40, 92)">
+    <rect width="230" height="148" rx="13" fill="#131826" stroke="#38BDF8" stroke-opacity="0.45"/>
+    <text x="18" y="30" fill="#38BDF8" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">01 · BACKUP &amp; PATCH</text>
+    <text x="18" y="56" fill="#F1F5F9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700">install.bat / asar-patch</text>
+    <text x="18" y="82" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">• 自动备份 app.asar.obsidian-prism.bak</text>
+    <text x="18" y="104" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">• 部署运行库至 ~/.t3/obsidian-prism</text>
+    <text x="18" y="126" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="11">remove.bat 一键无损还原</text>
+  </g>
+
+  <!-- Arrow 1 -->
+  <path d="M 280 166 L 308 166" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3"/>
+  <polygon points="308,161 318,166 308,171" fill="#38BDF8"/>
+
+  <!-- Step 2 -->
+  <g transform="translate(326, 92)">
+    <rect width="230" height="148" rx="13" fill="#131826" stroke="#818CF8" stroke-opacity="0.45"/>
+    <text x="18" y="30" fill="#A5B4FC" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">02 · ELECTRON HOOK</text>
+    <text x="18" y="56" fill="#F1F5F9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700">主进程 &amp; Preload 桥接</text>
+    <text x="18" y="82" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">• 随 T3 Code 启动自动挂载</text>
+    <text x="18" y="104" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">• 0 守护进程 / 0 开机自启 / 0 CDP</text>
+    <text x="18" y="126" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="11">electron-hook.cjs</text>
+  </g>
+
+  <!-- Arrow 2 -->
+  <path d="M 566 166 L 594 166" stroke="#818CF8" stroke-width="2" stroke-dasharray="4 3"/>
+  <polygon points="594,161 604,166 594,171" fill="#818CF8"/>
+
+  <!-- Step 3 -->
+  <g transform="translate(612, 92)">
+    <rect width="215" height="148" rx="13" fill="#131826" stroke="#E879F9" stroke-opacity="0.45"/>
+    <text x="18" y="30" fill="#F0ABFC" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">03 · OPTICAL ENGINE</text>
+    <text x="18" y="56" fill="#F1F5F9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700">300Hz 光学工作台</text>
+    <text x="18" y="82" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">• 四套明暗主题 &amp; 棱镜光边</text>
+    <text x="18" y="104" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">• Quad-Minis 桌宠 &amp; 周期表选模</text>
+    <text x="18" y="126" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="11">闲时 0fps 零显存休眠</text>
+  </g>
+
+  <!-- Arrow 3 -->
+  <path d="M 837 166 L 863 166" stroke="#34D399" stroke-width="2" stroke-dasharray="4 3"/>
+  <polygon points="863,161 873,166 863,171" fill="#34D399"/>
+
+  <!-- Step 4 -->
+  <g transform="translate(881, 92)">
+    <rect width="180" height="148" rx="13" fill="#131826" stroke="#34D399" stroke-opacity="0.45"/>
+    <text x="16" y="30" fill="#6EE7B7" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">04 · PULSE QUOTA</text>
+    <text x="16" y="56" fill="#F1F5F9" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700">账号隔离遥测</text>
+    <text x="16" y="82" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">• 直连 T3 登录态</text>
+    <text x="16" y="104" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">• 512K 水瓶 + 5h/周池</text>
+    <text x="16" y="126" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="11">t3-quota.mjs</text>
+  </g>
+</svg>
