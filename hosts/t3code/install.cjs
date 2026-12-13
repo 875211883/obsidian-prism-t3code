@@ -23,6 +23,8 @@ const {
 } = require('./config.cjs');
 
 const DAEMON_SCRIPT = path.join(__dirname, 'daemon.mjs');
+const LAUNCH_SCRIPT = path.join(__dirname, 'launch-t3code.cjs');
+const DESKTOP_LAUNCHER_NAME = 'T3 Code (Obsidian Prism).cmd';
 
 function isT3CodeShortcut(entry) {
   const target = String(entry && entry.targetPath ? entry.targetPath : '').toLowerCase();
@@ -33,6 +35,12 @@ function isT3CodeShortcut(entry) {
 function getStartupLauncherPath() {
   const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
   return path.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'ObsidianPrism-T3Code.cmd');
+}
+
+function getDesktopLauncherPath() {
+  const dirs = getDefaultWindowsShortcutDirs();
+  const desktop = dirs.find((d) => /desktop/i.test(path.basename(d))) || path.join(os.homedir(), 'Desktop');
+  return path.join(desktop, DESKTOP_LAUNCHER_NAME);
 }
 
 function stripT3CdpFlag(rawArgs) {
@@ -93,19 +101,23 @@ function restoreT3Shortcuts() {
   return { restored: updates.map((u) => u.lnkPath) };
 }
 
-function installStartupLauncher() {
+function installDesktopLauncher() {
   if (process.platform !== 'win32') return null;
-  const cmdPath = getStartupLauncherPath();
+  const cmdPath = getDesktopLauncherPath();
   const nodeExe = process.execPath;
-  const installScript = path.join(__dirname, 'install.cjs');
   const content = [
     '@echo off',
-    `"${nodeExe}" "${installScript}" --start-daemon`,
+    `"${nodeExe}" "${LAUNCH_SCRIPT}"`,
     '',
   ].join('\r\n');
   fs.mkdirSync(path.dirname(cmdPath), { recursive: true });
   fs.writeFileSync(cmdPath, content, 'utf8');
   return cmdPath;
+}
+
+function removeDesktopLauncher() {
+  if (process.platform !== 'win32') return;
+  try { fs.unlinkSync(getDesktopLauncherPath()); } catch {}
 }
 
 function removeStartupLauncher() {
@@ -154,6 +166,7 @@ async function runCli() {
   if (args.includes('--remove') || args.includes('--uninstall')) {
     stopDaemon();
     removeStartupLauncher();
+    removeDesktopLauncher();
     const shortcuts = restoreT3Shortcuts();
     const { removeOnce } = await import('./daemon.mjs');
     const cdp = await removeOnce(port);
@@ -169,6 +182,7 @@ async function runCli() {
       daemonPid: getDaemonPid(),
       configDir: T3_PRISM_DIR,
       config: readConfig(),
+      desktopLauncher: fs.existsSync(getDesktopLauncherPath()),
       startupLauncher: fs.existsSync(getStartupLauncherPath()),
       liveTargets: targets.map((t) => ({ id: t.id, title: t.title, url: t.url })),
     }, null, 2));
@@ -189,21 +203,20 @@ async function runCli() {
     return;
   }
 
-  // Default: --install
+  // Default: --install (on-demand T3 Code launcher; zero Windows boot startup)
   writeCdpPort(port);
   writeConfig(readConfig());
+  removeStartupLauncher();
   const shortcuts = patchT3Shortcuts(port);
-  const startupLauncher = installStartupLauncher();
-  const daemonPid = startDaemonDetached();
-  await new Promise((r) => setTimeout(r, 900));
+  const desktopLauncher = installDesktopLauncher();
   const { injectOnce } = await import('./daemon.mjs');
   const injected = await injectOnce(port);
   console.log(JSON.stringify({
     ok: true,
     action: 'install',
     port,
-    daemonPid,
-    startupLauncher,
+    desktopLauncher,
+    startupRemoved: true,
     shortcuts,
     injected,
   }, null, 2));

@@ -148,8 +148,12 @@ function releasePidLock() {
 }
 
 class T3PrismDaemon {
-  constructor(port = readCdpPort()) {
+  constructor(port = readCdpPort(), { autoExit = false } = {}) {
     this.port = port;
+    this.autoExit = Boolean(autoExit);
+    this.seenTarget = false;
+    this.startedAt = Date.now();
+    this.lastSeenAt = 0;
     this.sessions = new Map();
     this.timer = null;
     this.stopped = false;
@@ -265,7 +269,21 @@ class T3PrismDaemon {
   async tick() {
     if (this.stopped) return;
     const targets = await fetchT3Targets(this.port);
-    if (!targets.length) return;
+    if (!targets.length) {
+      if (this.autoExit) {
+        const now = Date.now();
+        const idleAfterClose = this.seenTarget && now - this.lastSeenAt > 12000;
+        const neverOpened = !this.seenTarget && now - this.startedAt > 60000;
+        if (idleAfterClose || neverOpened) {
+          this.stop();
+          releasePidLock();
+          process.exit(0);
+        }
+      }
+      return;
+    }
+    this.seenTarget = true;
+    this.lastSeenAt = Date.now();
     const cfg = readConfig();
     if (!cfg.enabled) {
       const teardown = buildT3TeardownExpression();
@@ -350,7 +368,7 @@ if (isMain) {
     removeOnce(port).then((r) => { console.log(JSON.stringify(r)); process.exit(0); });
   } else {
     if (!acquirePidLock()) { console.log('[t3-prism] daemon already running.'); process.exit(0); }
-    const daemon = new T3PrismDaemon(port);
+    const daemon = new T3PrismDaemon(port, { autoExit: args.has('--auto-exit') });
     const shutdown = () => { daemon.stop(); releasePidLock(); process.exit(0); };
     process.on('SIGINT', shutdown);
     process.on('SIGTERM', shutdown);

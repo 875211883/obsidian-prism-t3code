@@ -7,6 +7,7 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "start": "node hosts/t3code/launch-t3code.cjs",
     "install:t3": "node hosts/t3code/install.cjs --install",
     "inject": "node hosts/t3code/install.cjs --inject",
     "remove": "node hosts/t3code/install.cjs --remove",
